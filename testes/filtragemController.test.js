@@ -1,5 +1,6 @@
 jest.mock('../BackEnd/src/Models/filtragemModel', () => ({
-    buscarQuestoes: jest.fn()
+    buscarQuestoes: jest.fn(),
+    buscarFiltros: jest.fn()
 }));
 
 // Esses testes verificam a comunicação entre o controller e o model.
