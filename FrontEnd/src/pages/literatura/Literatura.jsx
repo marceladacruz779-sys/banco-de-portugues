@@ -139,11 +139,11 @@ export default function Literatura() {
                 <h3>{questao.enunciado}</h3>
 
                 {[
-                  questao.alternativa_a,
-                  questao.alternativa_b,
-                  questao.alternativa_c,
-                  questao.alternativa_d,
-                  questao.alternativa_e,
+                  questao.alt_a,
+                  questao.alt_b,
+                  questao.alt_c,
+                  questao.alt_d,
+                  questao.alt_e,
                 ]
                   .filter(Boolean)
                   .map((alternativa) => (
