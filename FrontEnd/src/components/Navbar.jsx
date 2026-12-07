@@ -1,3 +1,4 @@
+// Importação das ferramentas de navegação.
 import { NavLink, useNavigate } from "react-router-dom";
 
 // Barra de navegação exibida nas páginas principais.
@@ -10,15 +11,18 @@ export default function Navbar() {
     navigate("/login");
   }
 
+  // Estrutura da barra de navegação.
   return (
     <header className="site-header">
       <div className="site-navbar">
         <nav className="site-nav">
+          {/* Links para acessar as páginas principais. */}
           <NavLink to="/">Banco</NavLink>
           <NavLink to="/literatura">Literatura</NavLink>
           <NavLink to="/gramatica">Gramática</NavLink>
         </nav>
 
+        {/* Botão para encerrar a sessão. */}
         <button onClick={handleLogout} className="btn-logout">
           Logout
         </button>
