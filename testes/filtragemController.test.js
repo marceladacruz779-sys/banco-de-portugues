@@ -5,7 +5,8 @@ jest.mock('../BackEnd/src/Models/filtragemModel', () => ({
 
 // Esses testes verificam a comunicação entre o controller e o model.
 const filtroModel = require('../BackEnd/src/Models/filtragemModel');
-const { buscarQuestoes } = require('../BackEnd/src/Controllers/filtragemController');
+const filtroController = require('../BackEnd/src/Controllers/filtragemController');
+const { buscarQuestoes } = filtroController;
 
 // Simula a resposta HTTP devolvida pelo controller.
 function criarResposta() {
