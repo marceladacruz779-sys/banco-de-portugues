@@ -1,3 +1,4 @@
+// Importação das ferramentas, componentes, API e estilos.
 import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
 import { apiUrl } from "../../services/api";
@@ -18,6 +19,7 @@ export default function Literatura() {
   useEffect(() => {
     const controller = new AbortController();
 
+    // Monta os parâmetros da pesquisa.
     async function buscarQuestoes() {
       const parametros = new URLSearchParams();
       if (banca) parametros.set("instituicao", banca);
@@ -27,6 +29,7 @@ export default function Literatura() {
       setCarregando(true);
       setErro("");
 
+      // Solicita as questões à API.
       try {
         const resposta = await fetch(apiUrl(`/api/questoes?${parametros}`), {
           signal: controller.signal,
@@ -35,11 +38,13 @@ export default function Literatura() {
           throw new Error(`A API respondeu com status ${resposta.status}`);
         }
 
+        // Converte a resposta e armazena as questões.
         const dados = await resposta.json();
         if (!Array.isArray(dados)) {
           throw new Error("A API não retornou uma lista de questões");
         }
 
+        // Trata possíveis erros na busca.
         setQuestoes(dados);
       } catch (error) {
         if (error.name === "AbortError") return;
@@ -56,6 +61,7 @@ export default function Literatura() {
     return () => controller.abort();
   }, [banca, tema, dificuldade]);
 
+  // Estrutura visual da página.
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
@@ -65,6 +71,7 @@ export default function Literatura() {
         </div>
       </section>
 
+      {/* Filtros de matéria, banca e dificuldade. */}
       <div className={styles.filters}>
         <label className={styles.filterGroup}>
           <span>Matéria</span>
@@ -114,12 +121,14 @@ export default function Literatura() {
         </label>
       </div>
 
+      {/* Exibição dos resultados e mensagens de carregamento ou erro. */}
       <div className={styles.results}>
         {carregando && <p role="status">Carregando questões...</p>}
         {erro && <p role="alert">{erro}</p>}
         {!carregando && !erro && questoes.length === 0 && (
           <p>Nenhuma questão encontrada para esses filtros.</p>
         )}
+        {/* Lista as questões e suas alternativas. */}
         {Array.isArray(questoes) &&
           questoes.map((questao, index) => (
             <details
@@ -149,6 +158,7 @@ export default function Literatura() {
                 </span>
               </summary>
 
+              {/* Exibe a resposta, o comentário e o material de apoio. */}
               <div className={styles.answer}>
                 <p>
                   <strong>Resposta:</strong> {questao.resposta}

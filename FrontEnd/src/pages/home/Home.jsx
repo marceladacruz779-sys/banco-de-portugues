@@ -1,3 +1,4 @@
+// Importação dos componentes e estilos da página.
 import Navbar from "../../components/Navbar";
 import styles from "./styles.module.css";
 
@@ -8,11 +9,13 @@ function Home() {
       <section className={styles.hero}>
         <Navbar />
 
+        {/* Título principal da página. */}
         <div className={styles.heroTitle}>
           <h1>Banco de Questões</h1>
         </div>
       </section>
 
+      {/* Apresentação do grupo e objetivo do projeto. */}
       <main className={styles.main}>
         <section className={styles.about}>
           <article className={styles.aboutCard}>
@@ -37,6 +40,7 @@ function Home() {
         </section>
       </main>
 
+      {/* Rodapé com a identificação do grupo. */}
       <footer className={styles.footer}>
         <p>Megamind @ SESI-SENAI</p>
       </footer>
