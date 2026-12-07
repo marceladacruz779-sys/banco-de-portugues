@@ -1,3 +1,4 @@
+// Importação das ferramentas, componentes, API e estilos.
 import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
 import { apiUrl } from "../../services/api";
@@ -18,12 +19,14 @@ export default function Gramatica() {
   useEffect(() => {
     const controller = new AbortController();
 
+    // Monta os parâmetros da pesquisa.
     async function buscarQuestoes() {
       const parametros = new URLSearchParams();
       if (banca) parametros.set("instituicao", banca);
       if (tema) parametros.set("nomet", tema);
       if (dificuldade) parametros.set("nomed", dificuldade);
 
+      // Solicita as questões à API.
       setCarregando(true);
       setErro("");
       try {
@@ -34,11 +37,13 @@ export default function Gramatica() {
           throw new Error(`A API respondeu com status ${resposta.status}`);
         }
 
+        // Converte a resposta e salva as questões
         const dados = await resposta.json();
         if (!Array.isArray(dados)) {
           throw new Error("A API não retornou uma lista de questões");
         }
 
+        // Trata possíveis erros na busca.
         setQuestoes(dados);
       } catch (error) {
         if (error.name === "AbortError") return;
@@ -55,6 +60,7 @@ export default function Gramatica() {
     return () => controller.abort();
   }, [banca, tema, dificuldade]);
 
+  // Estrutura visual da página.
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
@@ -64,6 +70,7 @@ export default function Gramatica() {
         </div>
       </section>
 
+      {/* Filtros para selecionar matéria, banca e dificuldade. */}
       <div className={styles.filters}>
         <label className={styles.filterGroup}>
           <span>Matéria</span>
@@ -107,12 +114,14 @@ export default function Gramatica() {
         </label>
       </div>
 
+      {/* Exibição das questões */}
       <div className={styles.results}>
         {carregando && <p role="status">Carregando questões...</p>}
         {erro && <p role="alert">{erro}</p>}
         {!carregando && !erro && questoes.length === 0 && (
           <p>Nenhuma questão encontrada para esses filtros.</p>
         )}
+        {/* Lista as questões e suas respectivas alternativas. */}
         {questoes.map((questao, index) => (
           <details className={styles.question} key={questao.idq || index}>
             <summary className={styles.questionSummary}>
@@ -129,6 +138,7 @@ export default function Gramatica() {
               <span className={styles.expandIcon} aria-hidden="true">&lt;</span>
             </summary>
 
+            {/* Exibe a resposta, o comentário e o material de apoio. */}
             <div className={styles.answer}>
               <p><strong>Resposta:</strong> {questao.resposta}</p>
               <p><strong>Comentário:</strong> {questao.comentario}</p>
