@@ -4,7 +4,7 @@ process.env.AUTH_PASSWORD = 'senha123';
 process.env.JWT_SECRET = 'chave_teste_123';
 
 // Importa a função de login
-const { login } = require('../BackEnd/src/Controllers/authControllers');
+const { login, sessao } = require('../BackEnd/src/Controllers/authControllers');
 
 // Cria uma resposta simulada
 function criarResposta() {
@@ -71,4 +71,14 @@ test('Deve permitir login com credenciais corretas', () => {
             token: expect.any(String)
         })
     );
+});
+
+test('Deve retornar a identidade da sessão autenticada', () => {
+    const req = { user: { email: 'teste@email.com' } };
+    const res = criarResposta();
+
+    sessao(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({ email: 'teste@email.com' });
 });

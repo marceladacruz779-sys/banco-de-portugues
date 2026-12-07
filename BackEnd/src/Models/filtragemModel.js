@@ -1,7 +1,7 @@
 const pool = require("../Config/database");
 
 // Monta uma busca no banco de acordo com os filtros escolhidos.
-async function buscarQuestoes(nomet, instituicao, nomed) {
+async function buscarQuestoes(nomet, instituicao, nomed, nomea) {
     let sql = `
         SELECT * FROM filtragem
         WHERE 1=1
@@ -28,24 +28,41 @@ async function buscarQuestoes(nomet, instituicao, nomed) {
         contador++;
     }
 
-    // Executa a consulta principal
+    if (nomea) {
+        sql += ` AND nomea ILIKE $${contador}`;
+        valores.push(`%${nomea}%`);
+    }
+
     const result = await pool.query(sql, valores);
-
-    // Diagnóstico do banco utilizado em produção
-    const diagnostico = await pool.query(`
-        SELECT
-            current_database() AS banco,
-            current_schema() AS esquema,
-            current_setting('search_path') AS caminho,
-            (SELECT COUNT(*) FROM filtragem) AS total_no_banco
-    `);
-
-    console.log("DIAGNÓSTICO DO BANCO:", diagnostico.rows[0]);
-    console.log("QUESTÕES RETORNADAS:", result.rows.length);
-
     return result.rows;
 }
 
+async function buscarFiltros(nomea) {
+    const result = await pool.query(`
+        SELECT
+            COALESCE(
+                array_agg(DISTINCT nomet ORDER BY nomet)
+                    FILTER (WHERE nomet IS NOT NULL AND nomet <> ''),
+                '{}'
+            ) AS temas,
+            COALESCE(
+                array_agg(DISTINCT instituicao ORDER BY instituicao)
+                    FILTER (WHERE instituicao IS NOT NULL AND instituicao <> ''),
+                '{}'
+            ) AS bancas,
+            COALESCE(
+                array_agg(DISTINCT nomed ORDER BY nomed)
+                    FILTER (WHERE nomed IS NOT NULL AND nomed <> ''),
+                '{}'
+            ) AS dificuldades
+        FROM filtragem
+        WHERE $1::text IS NULL OR nomea ILIKE $1
+    `, [nomea ? `%${nomea}%` : null]);
+
+    return result.rows[0];
+}
+
 module.exports = {
-    buscarQuestoes
+    buscarQuestoes,
+    buscarFiltros
 };

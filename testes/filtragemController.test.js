@@ -29,7 +29,8 @@ test('Deve retornar questões encontradas', async () => {
         query: {
             nomet: 'Literatura',
             instituicao: 'ENEM',
-            nomed: 'Fácil'
+            nomed: 'Fácil',
+            nomea: 'Gramática'
         }
     };
 
@@ -40,7 +41,8 @@ test('Deve retornar questões encontradas', async () => {
     expect(filtroModel.buscarQuestoes).toHaveBeenCalledWith(
         'Literatura',
         'ENEM',
-        'Fácil'
+        'Fácil',
+        'Gramática'
     );
 
     expect(res.status).toHaveBeenCalledWith(200);
@@ -59,11 +61,30 @@ test('Deve realizar consulta quando nenhum filtro for informado', async () => {
     expect(filtroModel.buscarQuestoes).toHaveBeenCalledWith(
         undefined,
         undefined,
+        undefined,
         undefined
     );
 
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith([]);
+});
+
+test('Deve retornar opções de filtros da categoria', async () => {
+    const filtros = {
+        temas: ['Análise Sintática'],
+        bancas: ['ENEM'],
+        dificuldades: ['Baixa']
+    };
+    filtroModel.buscarFiltros.mockResolvedValue(filtros);
+
+    const req = { query: { nomea: 'Gramática' } };
+    const res = criarResposta();
+
+    await filtroController.buscarFiltros(req, res);
+
+    expect(filtroModel.buscarFiltros).toHaveBeenCalledWith('Gramática');
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith(filtros);
 });
 
 // FIL03 - Erro durante a consulta
@@ -80,6 +101,21 @@ test('Deve retornar erro 500 quando a consulta falhar', async () => {
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({
         mensagem: 'Erro ao buscar questões',
+        erro: 'Erro de conexão'
+    });
+});
+
+test('Deve retornar erro 500 quando a busca de filtros falhar', async () => {
+    filtroModel.buscarFiltros.mockRejectedValue(new Error('Erro de conexão'));
+
+    const req = { query: { nomea: 'Gramática' } };
+    const res = criarResposta();
+
+    await filtroController.buscarFiltros(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({
+        mensagem: 'Erro ao buscar filtros',
         erro: 'Erro de conexão'
     });
 });

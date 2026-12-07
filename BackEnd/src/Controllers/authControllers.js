@@ -24,7 +24,12 @@ function login(req, res) {
   res.status(200).json({ token });
 }
 
+function sessao(req, res) {
+  res.status(200).json({ email: req.user.email });
+}
+
 //Exporta a função login
 module.exports = {
-  login
+  login,
+  sessao
 };

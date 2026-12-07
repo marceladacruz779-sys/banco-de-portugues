@@ -57,7 +57,8 @@ test('Deve combinar os três filtros corretamente', async () => {
     await filtroModel.buscarQuestoes(
         'Literatura',
         'ENEM',
-        'Fácil'
+        'Fácil',
+        'Gramática'
     );
 
     const [sql, valores] = pool.query.mock.calls[0];
@@ -65,12 +66,29 @@ test('Deve combinar os três filtros corretamente', async () => {
     expect(sql).toContain('nomet ILIKE $1');
     expect(sql).toContain('instituicao ILIKE $2');
     expect(sql).toContain('nomed ILIKE $3');
+    expect(sql).toContain('nomea ILIKE $4');
 
     expect(valores).toEqual([
         '%Literatura%',
         '%ENEM%',
-        '%Fácil%'
+        '%Fácil%',
+        '%Gramática%'
     ]);
+});
+
+test('Deve retornar opções de filtros para a categoria solicitada', async () => {
+    const filtros = {
+        temas: ['Análise Sintática'],
+        bancas: ['ENEM'],
+        dificuldades: ['Baixa']
+    };
+    pool.query.mockResolvedValue({ rows: [filtros] });
+
+    await expect(filtroModel.buscarFiltros('Gramática')).resolves.toEqual(filtros);
+    expect(pool.query).toHaveBeenCalledWith(
+        expect.stringContaining('nomea ILIKE $1'),
+        ['%Gramática%']
+    );
 });
 
 // MOD06 - Retornar questões encontradas
