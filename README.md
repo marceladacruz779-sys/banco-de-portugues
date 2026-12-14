@@ -19,6 +19,10 @@ Na atualização do projeto, o sistema passou por uma evolução para ampliar su
 - Isadora Gregatti Danelon
 - Marcela Pereira da Cruz
 
+## Login do Site
+- Usuário: `senai@gmail.com`
+- Senha: `123@1`
+
 ## Tecnologias Utilizadas
 
 - **JavaScript**
